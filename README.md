@@ -1,5 +1,7 @@
 # Two isolated rank-four theta pairs at levels 243 and 729
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25068530.svg)](https://doi.org/10.5281/zenodo.25068530)
+
 Preprint and exact-arithmetic verifier, edition of 10 December 2026. Author: **bigjokker**.
 
 **Read the paper:** [paper/main.pdf](paper/main.pdf) (17 pages; LaTeX source [paper/main.tex](paper/main.tex)).
@@ -96,6 +98,8 @@ This public edition supersedes an earlier local referee snapshot (`rank4-243-729
 - **Companion work.** Earlier preprints by the same author treat a multiplicity-three Eisenstein family ([doi:10.5281/zenodo.23853936](https://doi.org/10.5281/zenodo.23853936)), the classification of index-two pairs ([doi:10.5281/zenodo.24702442](https://doi.org/10.5281/zenodo.24702442)), and a two-parameter multiplicity-two family of relative index three ([doi:10.5281/zenodo.24722247](https://doi.org/10.5281/zenodo.24722247)). Section 9 of the paper explains why neither pair here is similar to any member of those families or of the cited literature examples.
 - **No priority claim.** Section 9 separates the two pairs from the published four-dimensional examples we could identify; this does not exclude that either pair appeared elsewhere. References and corrections are welcome.
 - **Licence.** Code under `check/` is offered under the [MIT License](LICENSES/MIT.txt). The manuscript, its LaTeX source, documentation, and project-generated JSON data are offered under [CC BY 4.0](LICENSES/CC-BY-4.0.txt). See [LICENSE.md](LICENSE.md), [THIRD_PARTY.md](THIRD_PARTY.md), and [CITATION.cff](CITATION.cff).
+- **Cite as.** bigjokker (2026). *Two isolated rank-four theta pairs at levels 243 and 729*. Preprint, edition of 10 December 2026. Zenodo. [doi:10.5281/zenodo.25068531](https://doi.org/10.5281/zenodo.25068531) (this edition); all versions: [10.5281/zenodo.25068530](https://doi.org/10.5281/zenodo.25068530). [Citation metadata](CITATION.cff)
+- **Contact.** wwwtim222@proton.me. Questions, corrections and literature references are welcome, by email or as a [GitHub issue](https://github.com/bigjokker/rank4-pairs-243-729/issues).
 
 ## Files
 

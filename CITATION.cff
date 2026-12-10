@@ -4,8 +4,18 @@ title: "Two isolated rank-four theta pairs at levels 243 and 729"
 type: software
 authors:
   - name: "bigjokker"
+    email: "wwwtim222@proton.me"
 version: "2026-12-10"
 date-released: "2026-12-10"
+doi: "10.5281/zenodo.25068530"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25068530"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25068531"
+    description: "This version: edition of 10 December 2026"
+repository-code: "https://github.com/bigjokker/rank4-pairs-243-729"
 license:
   - MIT
   - CC-BY-4.0
@@ -49,4 +59,5 @@ preferred-citation:
     - name: "bigjokker"
   title: "Two isolated rank-four theta pairs at levels 243 and 729"
   year: 2026
+  doi: "10.5281/zenodo.25068531"
   notes: "Preprint, edition of 10 December 2026."
