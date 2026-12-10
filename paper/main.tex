@@ -1,0 +1,777 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Ocal}{\mathcal{O}}
+\newcommand{\trd}{\operatorname{trd}}
+\newcommand{\nrd}{\operatorname{nrd}}
+\newcommand{\CovSpec}{\operatorname{CovSpec}}
+\newcommand{\Jump}{\operatorname{Jump}}
+\newcommand{\Fil}{\operatorname{Fil}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\pkg}[1]{\texttt{#1}}
+
+\title[Two isolated rank-four theta pairs at levels 243 and 729]{Two isolated rank-four theta pairs at levels 243 and 729}
+\author{\lowercase{bigjokker}}
+\date{Preprint, December 10, 2026}
+
+\hypersetup{
+  pdfauthor={bigjokker},
+  pdftitle={Two isolated rank-four theta pairs at levels 243 and 729}
+}
+
+\begin{document}
+
+\begin{abstract}
+We exhibit two explicit pairs of nonisometric positive definite even integral lattices of rank four, $(A_0, A_1)$ of level $243 = 3^5$ and determinant $59049 = 3^{10}$, and $(B_0, B_1)$ of level $729 = 3^6$ and determinant $531441 = 3^{12}$, having equal theta series. For each pair we give two independent all-degree proofs of theta equality: an elementary modulo-$9$ Gassmann--Sunada translation-orbit balance for free rank-two $(\Z/9\Z)$-subgroups inside a rigid ambient lattice, and an exact degree-two Brandt commutator identity for special orders of discriminant $243$ and $729$ in the definite quaternion algebra ramified at $3$ and $\infty$. We prove that each spectrum has exact multiplicity two among all positive definite Euclidean lattices of any rank, with no integrality or genus assumption, by recovering the $3$-adic Jordan symbol from normalized quadratic Gauss sums evaluated exactly in cyclotomic arithmetic $\Z[\zeta_{3^k}]$ and $\Q(\sqrt{-3})$ and completing the genus via verified Kneser $5$-neighbour trees and the Conway--Sloane mass formula ($65$ classes of mass $729/32$; $81$ classes of mass $243/8$). Both pairs are nonisometric by a short-vector rank obstruction visible by hand, by complete exact search, and by distinct covering spectra of the associated flat tori. Each member has full orthogonal group $\{\pm I\}$, least relative index three to its mate with exactly three inequivalent placements, and exactly five relative-index-three isospectral neighbours ($2$ isometric to itself and $3$ to its mate). Finally, both pairs are locally isolated up to common positive scaling among arbitrary independent real positive metrics, excluding membership in any non-scaling continuous family such as Conway and Sloane's four-parameter construction. A self-contained Python standard-library verifier checks all $148$ exact assertions in under ten seconds.
+\end{abstract}
+
+\maketitle
+
+% ===========================================================================
+\section{Introduction, Examples, and Main Results}\label{sec:intro}
+
+\subsection{Conventions}\label{sec:conv}
+Throughout this paper a positive definite integral lattice of rank $n$ is presented by a symmetric integer Gram matrix $G \in M_n(\Z)$ with squared length $Q_G(x) = x^{\mathsf{T}} G x$ for column vectors $x \in \Z^n$. A lattice is \emph{even} if $G_{ii} \in 2\Z$ for all $i$, in which case $f_G(x) = \frac{1}{2}x^{\mathsf{T}} G x \in \Z$ is an integer-valued quadratic form (the \emph{half-norm}). The \emph{content} of an even Gram matrix $G$ is $\gcd(\{G_{ii}/2\} \cup \{G_{ij} : i < j\})$, and $G$ is \emph{primitive} when its content is $1$. The \emph{level} of an even positive definite Gram matrix $G$ is the least positive integer $N$ such that $N G^{-1}$ is even integral.
+
+For an even integral lattice $L = (\Z^n, G)$, the ordinary theta series is
+\[
+\theta_G(q) = \sum_{x \in \Z^n} q^{x^{\mathsf{T}} G x / 2} = \sum_{n=0}^{\infty} r_G(n) q^n,
+\]
+so $r_G(n) = \#\{x \in \Z^n : x^{\mathsf{T}} G x = 2n\}$ counts vectors of squared length $2n$ (half-norm $n$). When comparing arbitrary positive definite real lattices $L$ in a Euclidean space (not assumed integral), we use the equivalent heat-series normalization
+\[
+\Theta_L(s) = \sum_{x \in L} e^{-s \langle x, x\rangle / 2} \qquad (s > 0),
+\]
+which agrees with $\theta_G(e^{-s})$ on $(\Z^n, G)$. Two lattices have $\Theta_L = \Theta_M$ if and only if they have the same multiset of vector lengths, i.e., their flat tori $\R^n / L^*$ and $\R^n / M^*$ are Laplace-isospectral.
+
+Basis changes act on columns: an isometry from $(\Z^n, G)$ to $(\Z^n, H)$ is a unimodular matrix $U \in \GL_n(\Z)$ satisfying $U^{\mathsf{T}} G U = H$. We write $O(L) = \{U \in \GL_n(\Z) : U^{\mathsf{T}} G U = G\}$ for the \emph{full} integral orthogonal group, including elements of determinant $-1$. The \emph{mass} of a genus $\mathcal{G}$ is $\operatorname{mass}(\mathcal{G}) = \sum_{[L] \in \mathcal{G}} 1/|O(L)|$.
+
+For two lattices $(\Z^4, G)$ and $(\Z^4, H)$ of equal determinant, a \emph{placement of $H$ at relative index $d$ in $G$} is a sublattice $M \subset \Q^4$ isometric to $(\Z^4, H)$ inside the quadratic space $(\Q^4, G)$ such that $[M : M \cap \Z^4] = [\Z^4 : M \cap \Z^4] = d$. For a prime $p$ (in particular $p = 3$), any such lattice satisfies $pM \subset \Z^4$, so choosing a basis of $M$ represents $pM$ by an integer matrix $N \in M_4(\Z)$ with
+\[
+N^{\mathsf{T}} G N = p^2 H \qquad \text{and} \qquad \rank_{\F_p}(N \bmod p) = 1.
+\]
+Conversely, since $\det G = \det H$, these two conditions force $|\det N| = p^4$ and $[M : M \cap \Z^4] = [\Z^4 : M \cap \Z^4] = p$ (Section~\ref{sec:placements}). Placements are counted up to the action $N \mapsto a N b$ of $O(G) \times O(H)$.
+
+\subsection{The two literal pairs and the smallest example}\label{sec:examples}
+The subject of this paper is the following two pairs of positive definite even primitive quaternary Gram matrices.
+
+\medskip
+\noindent\textbf{Level $243 = 3^5$, determinant $59049 = 3^{10}$ (smallest example):}
+\[
+A_0 = \begin{pmatrix}
+10 & 4 & -1 & 3\\
+4 & 16 & -7 & 0\\
+-1 & -7 & 20 & 7\\
+3 & 0 & 7 & 28
+\end{pmatrix},
+\qquad
+A_1 = \begin{pmatrix}
+10 & 3 & 3 & -1\\
+3 & 16 & -3 & -6\\
+3 & -3 & 18 & 6\\
+-1 & -6 & 6 & 28
+\end{pmatrix}.
+\]
+
+\noindent\textbf{Level $729 = 3^6$, determinant $531441 = 3^{12}$:}
+\[
+B_0 = \begin{pmatrix}
+24 & -6 & -6 & -9\\
+-6 & 28 & 13 & 6\\
+-6 & 13 & 34 & -3\\
+-9 & 6 & -3 & 36
+\end{pmatrix},
+\qquad
+B_1 = \begin{pmatrix}
+24 & -9 & 9 & 0\\
+-9 & 28 & -12 & 6\\
+9 & -12 & 36 & 9\\
+0 & 6 & 9 & 36
+\end{pmatrix}.
+\]
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+Property & Level $243$ pair $(A_0, A_1)$ & Level $729$ pair $(B_0, B_1)$\\
+\midrule
+Determinant, level & $59049 = 3^{10}$, $N = 243 = 3^5$ & $531441 = 3^{12}$, $N = 729 = 3^6$\\
+Character, Sturm bound (wt.\ $2$) & trivial (square det), $54$ & trivial (square det), $162$\\
+Leading $\theta(q)$ & $1 + 2q^5 + 2q^8 + 2q^9 + 2q^{10} + 2q^{11} + 2q^{13} + 4q^{14} + \cdots$ & $1 + 2q^{12} + 2q^{14} + 2q^{17} + 4q^{18} + 2q^{20} + \cdots$\\
+$3$-adic Jordan symbol of $G$ & $1^{+2}\,243^{+2}$ & $1^{+1}\,3^{-1}\,243^{-1}\,729^{+1}$\\
+Genus class count, mass & $65$ classes, mass $729/32$ & $81$ classes, mass $243/8$\\
+Full orthogonal group $O(L)$ & $\{\pm I\}$ for both & $\{\pm I\}$ for both\\
+Least relative index, placements & index $3$; $3$ placements ($6$ signed) & index $3$; $3$ placements ($6$ signed)\\
+Covering jumps $4\CovSpec^2$ & $\{10,16,20,28\}$ vs.\ $\{10,16,18,28\}$ & $\{24,28,34,36\}$ vs.\ $\{24,28,36\}$\\
+Local isolation cutoff $m$ & $m = 31$ (rank $19$ of $20$) & $m = 56$ (rank $19$ of $20$)\\
+\bottomrule
+\end{tabular}
+\caption{Summary of invariants for the two pairs.}\label{tab:summary}
+\end{table}
+
+\begin{example}[Quick check of the smallest pair $(A_0, A_1)$]\label{ex:small}
+Both $A_0$ and $A_1$ are positive definite, even, and primitive, with determinant $59049 = 3^{10}$, level $243$, and trivial Nebentypus character. Their theta series begin
+\[
+\theta_{A_0}(q) = \theta_{A_1}(q) = 1 + 2q^5 + 2q^8 + 2q^9 + 2q^{10} + 2q^{11} + 2q^{13} + 4q^{14} + \cdots,
+\]
+agreeing through the Sturm bound $54$ (and indeed for all $n$, proved independently in Sections~\ref{sec:orbit} and~\ref{sec:brandt}). Nonisometry is visible by hand from the first three nonzero shells: since $r(5) = r(8) = r(9) = 2$, each lattice has a unique pair $\pm v$ of vectors at each of the squared lengths $10, 16, 18$. In $A_0$ these three lines are $\pm e_1$ (length $10$), $\pm e_2$ (length $16$), and $\pm(e_1 - e_2)$ (since $Q_{A_0}(e_1 - e_2) = 10 - 8 + 16 = 18$), which are coplanar (rank $2$). In $A_1$ the vectors $e_1, e_2, e_3$ already have squared lengths $10, 16, 18$ and are linearly independent (rank $3$). Hence $A_0 \not\cong A_1$.
+
+The same argument separates $(B_0, B_1)$ by hand: $r(12) = r(14) = r(17) = 2$, so each has unique lines of squared lengths $24, 28, 34$; in $B_0$ these are the linearly independent basis vectors $e_1, e_2, e_3$ (rank $3$), whereas in $B_1$ we have $Q_{B_1}(e_1 + e_2) = 24 - 18 + 28 = 34$, so the three lines are coplanar (rank $2$).
+
+A reader with PARI/GP \cite{PARI} can independently corroborate the smallest pair in four lines:
+\begin{verbatim}
+A0 = [10,4,-1,3; 4,16,-7,0; -1,-7,20,7; 3,0,7,28];
+A1 = [10,3,3,-1; 3,16,-3,-6; 3,-3,18,6; -1,-6,6,28];
+[matdet(A0), matdet(A1), qfisom(A0,A1)]     \\ [59049, 59049, 0]
+qfrep(A0, 108, 1) == qfrep(A1, 108, 1)      \\ 1 (through 2 * Sturm)
+\end{verbatim}
+In the accompanying archive, the single standard-library command
+\begin{center}
+\texttt{python -I -B check/verify.py}
+\end{center}
+checks every finite assertion for both pairs in under ten seconds on one core (Section~\ref{sec:repro}).
+\end{example}
+
+\subsection{Main theorem}\label{sec:main}
+\begin{theorem}\label{thm:main}
+Let $(G_0, G_1)$ be either $(A_0, A_1)$ (level $243$, determinant $3^{10}$, cutoff $m = 31$) or $(B_0, B_1)$ (level $729$, determinant $3^{12}$, cutoff $m = 56$). Then:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Theta equality (two independent proofs).} $\theta_{G_0} = \theta_{G_1}$ in every degree, proved both by modulo-$9$ translation-orbit balance (Section~\ref{sec:orbit}) and by exact degree-two Brandt commutator identities (Section~\ref{sec:brandt}).
+\item \emph{Exact multiplicity two among all Euclidean lattices.} If $L$ is any positive definite lattice of any rank in a real inner product space with $\Theta_L = \Theta_{G_0}$ (in the normalization of Section~\ref{sec:conv}), then $L$ is isometric to $G_0$ or to $G_1$ (Section~\ref{sec:uniqueness}).
+\item \emph{Nonisometry, automorphisms, and covering spectra.} $G_0$ and $G_1$ are not isometric, $O(G_0) = O(G_1) = \{\pm I\}$, and the flat tori $\R^4/G_0$ and $\R^4/G_1$ have distinct covering spectra (Sections~\ref{sec:noniso}--\ref{sec:covering}).
+\item \emph{Placements and neighbours at relative index three.} There is no integral matrix $N$ with $N^{\mathsf{T}} G_0 N = 4 G_1$ or $N^{\mathsf{T}} G_1 N = 4 G_0$, so no placement has relative index $2$. At relative index $3$ there are exactly $6$ signed placements in each direction, hence $3$ up to $O(G_0) \times O(G_1)$. From either member $C$, there are exactly $5$ lattices $M \subset \Q \otimes C$ with $[M : M \cap C] = 3$ and $\Theta_M = \Theta_C$: two isometric to $C$ and three to its mate (Section~\ref{sec:placements}).
+\item \emph{Local isolation among arbitrary real metrics.} For every $\varepsilon$ with $0 < \varepsilon < 1/(2m+1)$, if real symmetric matrices $X_0, X_1$ satisfy $-\varepsilon G_i \prec X_i \prec \varepsilon G_i$ ($i = 0,1$) and $\Theta_{G_0 + X_0} = \Theta_{G_1 + X_1}$, then $(X_0, X_1) = t(G_0, G_1)$ for a single real scalar $t \in (-\varepsilon, \varepsilon)$ (Section~\ref{sec:isolation}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Three distinct notions of spectral rigidity}\label{sec:regimes}
+To prevent confusion when comparing examples in the isospectral-lattice literature, we distinguish three strictly nested phenomena for a nonisometric pair of positive definite rank-$4$ Gram matrices $(G_0, G_1)$:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Equality at one metric.} $\Theta_{G_0} = \Theta_{G_1}$ holds at a single specified pair of metrics, with no assertion about nearby metrics.
+\item \emph{Equality throughout a deformation.} There exists a continuous non-scaling family $(G_0(t), G_1(t))$ ($t$ in an open interval or higher-dimensional parameter space, not of the form $c(t)(G_0, G_1)$) along which $\Theta_{G_0(t)} = \Theta_{G_1(t)}$ identically. Examples include Conway and Sloane's $4$-parameter family $L^{\pm}(a,b,c,d)$ \cite{ConwaySloane1992}, two-parameter pencils such as \cite{Paper2}, and three-member Eisenstein families such as \cite{ExactThree}.
+\item \emph{Local isolation up to common scaling.} There exists an open neighborhood $U$ of $(G_0, G_1)$ in the $20$-dimensional space $\operatorname{Sym}_4(\R)_{>0} \times \operatorname{Sym}_4(\R)_{>0}$ of pairs of independent real positive definite metrics (in fixed bases) such that every $(H_0, H_1) \in U$ with $\Theta_{H_0} = \Theta_{H_1}$ is a common scalar multiple $(c G_0, c G_1)$ ($c > 0$).
+\end{enumerate}
+Theorem~\ref{thm:main}(e) establishes regime~(iii) for both $(A_0, A_1)$ and $(B_0, B_1)$. This is strictly stronger than infinitesimal ($C^1$) rigidity along fixed-placement curves: no non-scaling sequence $(H_0^{(n)}, H_1^{(n)}) \to (G_0, G_1)$ of arbitrary real isospectral pairs can converge to $(G_0, G_1)$, and in particular neither pair lies inside Conway--Sloane's family or any continuous non-scaling pencil.
+
+\subsection{Alignment of assertions, conventions, and exact certificates}\label{sec:alignment}
+Every numbered assertion in this paper rests on an explicit hand proof, a cited classical theorem, or an exact-arithmetic check executed by \pkg{check/verify.py} (zero floating-point comparisons enter any proof step). Table~\ref{tab:align} aligns each assertion with its conventions and exact certificate.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{3.2cm}}
+\toprule
+Assertion & Conventions aligned & Proof vs.\ cited input & Verifier check\\
+\midrule
+Gram invariants, det, level, trivial character (\S\ref{sec:examples}) & Even symmetric $G$, $Q(x)=x^{\mathsf T}Gx$, column actions & Exact integer det, content, level, minors & Section~A (\pkg{TWO\_\allowbreak PAIRS.json})\\
+First equality proof: mod-$9$ orbit balance (Lemma~\ref{lem:orbit}) & $P_i^{\mathsf T} A P_i = G_i$, $g^{\mathsf T}Ag = A$, $(\Z/9)^4$ orbits & Hand proof (Lemma~\ref{lem:orbit}) + finite orbit check ($120, 217$ orbits) & Section~A\\
+Second equality proof: degree-$2$ Brandt identities (Prop.~\ref{prop:brandt}) & $\Ocal = \Z[w]+\Z[w]i$, $R_{243}, R_{729}$, $T_2(i,k) = r_{ik}(2)/w_k$ & Hand proof (Prop.~\ref{prop:brandt}) + canonical rebuild \& exact $\Z$-certificates & Section~B (\pkg{BRANDT\_\allowbreak CERTIFICATES.json})\\
+Nonisometry \& $O(L)=\{\pm I\}$ (\S\ref{sec:noniso}) & Full $O(L)$ incl.\ $\det=-1$; $U^{\mathsf T}G_0U=G_1$ & Hand rank witness + exact Fincke--Pohst search & Section~A\\
+Distinct covering spectra (\S\ref{sec:covering}) & $\CovSpec=\frac12\Jump(\Fil)$, native Gram units & Exact HNF filtration + DGS Ex.\ 8.1 controls & Section~E\\
+Least rel.\ index $3$, $3$ placements, $5$ neighbours (\S\ref{sec:placements}) & $N^{\mathsf T}GN = d^2H$, $\rank_{\F_3}(N)=1$, equal covolume & Hand reduction (Prop.~\ref{prop:neigh}) + exact hull-free enumeration & Sections~A, F\\
+Local isolation up to scaling (Thm.~\ref{thm:isolation}) & Independent $X_0, X_1 \in \operatorname{Sym}_4(\R)$, $|X_i| \prec \varepsilon G_i$ & Hand band separation + exact $\Q$-rank $19/20$ & Section~A\\
+Genus recovery via exact Gauss sums (Thm.~\ref{thm:main}(b), Steps 1--3) & $f=G/2$, $\zeta_{3^k}=e^{2\pi i/3^k}$, $1+2\omega = i\sqrt{3}$ & Hand Poisson + local proof; O'Meara 92:2, 93:16; exact $\Z[\zeta_{3^k}]$ ($k\le 7$) & Section~D (+ 4 wrong-sign controls)\\
+Complete genus census \& multiplicity $2$ (Thm.~\ref{thm:main}(b), Steps 4--5) & $5$-neighbours $N^{\mathsf T}GN=25G'$, Conway--Sloane mass & Conway--Sloane mass \cite{ConwaySloaneMass} + verified $5$-neighbour trees \& Sturm separation & Section~C (\pkg{GENUS\_\allowbreak CENSUS.json})\\
+Ambient \& order comparisons (\S\ref{sec:prior}) & DGS Ex.\ 8.1 / Rem.\ 8.2; Luo--Zhou Table~3 & Direct finite group, metric-dim, $r(1)=0$, left-order count checks & Section~G\\
+\bottomrule
+\end{tabular}
+\caption{Alignment of every assertion in the paper with its conventions, theoretical basis, and exact certificate in \pkg{check/verify.py}.}\label{tab:align}
+\end{table}
+
+% ===========================================================================
+\section{First Proof of Theta Equality: Translation Orbits Modulo 9}\label{sec:orbit}
+
+Let $M = \Z^4$ carry the ambient Gram matrix $A$:
+\[
+A_{243} = \begin{pmatrix}
+2 & -1 & 0 & 0\\
+-1 & 2 & 0 & 0\\
+0 & 0 & 2 & -1\\
+0 & 0 & -1 & 2
+\end{pmatrix} \cong A_2 \oplus A_2 \quad (\det 9),
+\qquad
+A_{729} = \begin{pmatrix}
+4 & -2 & -2 & 1\\
+-2 & 4 & 1 & -2\\
+-2 & 1 & 4 & -2\\
+1 & -2 & -2 & 4
+\end{pmatrix} \quad (\det 81).
+\]
+At each level we specify an explicit finite subgroup $\Gamma \subset O(M, A)$ generated by three integral matrices $g$ with $g^{\mathsf{T}} A g = A$, of order $|\Gamma_{243}| = 72$ and $|\Gamma_{729}| = 36$, together with two column basis matrices $P_0, P_1 \in M_4(\Z)$ (listed in full in Appendix~\ref{app:data}). Define the sublattices $C = P_0 \Z^4$ and $F = P_1 \Z^4$ of $M$. Direct exact arithmetic checks:
+\begin{enumerate}[label=(\roman*)]
+\item $P_0^{\mathsf{T}} A P_0 = G_0$ and $P_1^{\mathsf{T}} A P_1 = G_1$ literally, with no rescaling;
+\item $|\det P_0| = |\det P_1| = 81$ and $9 P_i^{-1} \in M_4(\Z)$, so $9M \subset C, F \subset M$ with $[M : C] = [M : F] = 81$;
+\item neither $C$ nor $F$ contains $3M$;
+\item the quotient subgroups $C/9M$ and $F/9M$ of $M/9M \cong (\Z/9\Z)^4$ each have order $81$ and element-order profile $\{1:1,\, 3:8,\, 9:72\}$, hence are free $(\Z/9\Z)$-modules of rank $2$ (invariant type $(9,9)$), and they intersect in $27$ elements (relative index $3$).
+\end{enumerate}
+
+\begin{lemma}[Coset orbit balance]\label{lem:orbit}
+Let $M = (\Z^4, A)$ be a positive definite even lattice, let $\Gamma \subset O(M, A)$ be a finite subgroup, and let $C, F$ be sublattices satisfying $mM \subset C, F \subset M$ for a positive integer $m$. If every $\Gamma$-orbit $\mathcal{O} \subset M/mM$ satisfies $|\mathcal{O} \cap (C/mM)| = |\mathcal{O} \cap (F/mM)|$, then $\theta_C = \theta_F$.
+\end{lemma}
+
+\begin{proof}
+Partition $C$ into cosets of $mM$:
+\[
+\theta_C(q) = \sum_{c \in C/mM} \theta_{c + mM}(q), \qquad \theta_{c + mM}(q) = \sum_{x \in c + mM} q^{x^{\mathsf{T}} A x / 2}.
+\]
+For every $g \in \Gamma$, the linear map $x \mapsto gx$ preserves $mM$ and $Q_A(x) = x^{\mathsf{T}} A x$, so it maps $c + mM$ bijectively and isometrically onto $gc + mM$. Thus $\theta_{c + mM}$ depends only on the $\Gamma$-orbit of $c$ in $M/mM$. Summing orbit by orbit yields
+\[
+\theta_C(q) = \sum_{\mathcal{O}} |\mathcal{O} \cap (C/mM)|\, \theta_{\mathcal{O}}(q) = \sum_{\mathcal{O}} |\mathcal{O} \cap (F/mM)|\, \theta_{\mathcal{O}}(q) = \theta_F(q). \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Gassmann--Sunada formulation]
+In the finite semidirect product $(M/9M) \rtimes \Gamma$, the conjugacy class of a translation $(c, 1)$ consists of $\{(gc, 1) : g \in \Gamma\}$, its $\Gamma$-orbit. Thus the orbit-balance hypothesis of Lemma~\ref{lem:orbit} says precisely that the translation subgroups $C/9M$ and $F/9M$ form a Gassmann (almost conjugate) pair in $(M/9M) \rtimes \Gamma$ (Sunada \cite{Sunada1985}; for non-free actions, as here, see B\'erard \cite{Berard1992,Berard1993}). Lemma~\ref{lem:orbit} is the self-contained elementary proof covering this non-free case directly.
+\end{remark}
+
+\paragraph{Finite verification (Section~A)}
+Enumerating all $9^4 = 6561$ elements of $(\Z/9\Z)^4$ under the listed generators gives:
+\begin{itemize}
+\item At level $243$: $|\Gamma_{243}| = 72$ partitions $(\Z/9\Z)^4$ into $120$ orbits ($37$ meeting the members), and every single orbit meets $C/9M$ and $F/9M$ in equal counts.
+\item At level $729$: $|\Gamma_{729}| = 36$ partitions $(\Z/9\Z)^4$ into $217$ orbits ($75$ meeting the members), and every single orbit meets $C/9M$ and $F/9M$ in equal counts.
+\end{itemize}
+By Lemma~\ref{lem:orbit}, $\theta_{A_0} = \theta_{A_1}$ and $\theta_{B_0} = \theta_{B_1}$ in all degrees. Independently, direct short-vector enumeration corroborates equality of theta coefficients through twice the weight-$2$ Sturm bound ($n \le 108$ at level $243$; $n \le 324$ at level $729$); this corroboration is not used in the proof.
+
+% ===========================================================================
+\section{Second Proof of Theta Equality: Degree-Two Brandt Identities}\label{sec:brandt}
+
+We give a second, completely independent all-degree proof of $\theta_{A_0} = \theta_{A_1}$ and $\theta_{B_0} = \theta_{B_1}$ using Brandt matrices of special orders in a definite quaternion algebra \cite{Voight}.
+
+\subsection{The quaternion algebra and two special orders}
+Let $B = (-1, -3)_{\Q}$ be the definite quaternion algebra over $\Q$ ramified precisely at $\{3, \infty\}$, realized as $B = K + K i$ where $K = \Q(w)$, $w^2 = w - 1$, $i^2 = -1$, and $iz = \bar{z} i$ for $z \in K$. Let $E = \Z[w]$ be the ring of Eisenstein integers and set
+\[
+\Ocal = E + E i = \Z \cdot 1 + \Z \cdot w + \Z \cdot i + \Z \cdot wi.
+\]
+For $x = (a_0 + a_1 w) + (b_0 + b_1 w)i \in \Ocal$, the reduced norm is $\nrd(x) = (a_0^2 + a_0 a_1 + a_1^2) + (b_0^2 + b_0 b_1 + b_1^2)$ and the reduced trace is $\trd(x) = 2a_0 + a_1$. On the basis $(1, w, i, wi)$, the symmetric trace bilinear form $\trd(x\bar{y})$ has Gram matrix
+\[
+G_{\Ocal} = \begin{pmatrix} 2 & 1 & 0 & 0\\ 1 & 2 & 0 & 0\\ 0 & 0 & 2 & 1\\ 0 & 0 & 1 & 2 \end{pmatrix} \cong A_2 \oplus A_2
+\]
+of determinant $9 = 3^2$, so $\Ocal$ is a maximal order of $B$. Its unit group $\Ocal^\times$ has order $12$. Moreover, $\Ocal$ is right Euclidean for $\nrd$: for any $x = a + bi \in B$ ($a, b \in K$), choosing $\alpha, \beta \in E$ nearest to $a, b$ in the hexagonal lattice gives $\nrd(x - \alpha - \beta i) \le \frac{1}{3} + \frac{1}{3} = \frac{2}{3} < 1$. Hence $\Ocal$ has class number $h(\Ocal) = 1$.
+
+Let $\pi = 2w - 1 \in \Ocal$, so $\pi^2 = -3$ and $P = \pi \Ocal$ is the unique maximal two-sided ideal of $\Ocal$ above $3$ ($P^2 = 3\Ocal$). We define two orders of $3$-power level containing $m\Ocal$:
+\begin{align*}
+R_{243} &= \Z[i] + 9\Ocal && (\text{level } 243 = 3^5,\; m = 9,\; 9\Ocal = P^4,\; \Q_3(i)/\Q_3 \text{ unramified}),\\
+R_{729} &= \Z[x] + 9\pi\Ocal && (\text{level } 729 = 3^6,\; m = 27,\; 9\pi\Ocal = P^5,\; x = (1-2w)+(1+w)i),
+\end{align*}
+where $\trd(x) = 0$ and $\nrd(x) = 6$, so $x^2 = -6$ and $\Q_3(x) \cong \Q_3(\sqrt{3})$ is ramified over $\Q_3$ with square class $+3$.
+
+Because $h(\Ocal) = 1$ and $R_p = \Ocal_p$ for all primes $p \neq 3$, the set of locally principal right $R$-ideal classes is canonically identified with the finite double-coset space
+\[
+\Ocal^\times \backslash \Ocal_3^\times / R_3^\times \cong \Ocal^\times \backslash (\Ocal/m\Ocal)^\times / (R/m\Ocal)^\times.
+\]
+Choosing canonical representatives $u_0, \dots, u_{h-1} \in \Ocal$ (ordered lexicographically by canonical Hermite normal form of $uR$), each right ideal $I_k = \Ocal \cap u_k R_3$ has connecting lattice
+\[
+L_{ij} = I_i I_j^{-1} = \{y \in \Ocal : y \bmod m \in u_i (R/m\Ocal) u_j^{-1}\}.
+\]
+Each $L_{ij}$ has reduced norm $1$ (since $u_i, u_j \in \Ocal_3^\times$), so its quadratic form $y \mapsto \nrd(y)$ is primitive and integral, with even Gram matrix given by $\trd(y\bar{z})$ restricted to $L_{ij}$. Quaternion conjugation maps $L_{ij}$ isometrically onto $L_{ji}$. Write $r_{ij}(n) = \#\{y \in L_{ij} : \nrd(y) = n\}$, $w_k = r_{kk}(1) = |\Ocal_l(I_k)^\times|$, $T_2(i, k) = r_{ik}(2) / w_k$, and $[L]$ for the integral isometry class of $L$.
+
+\subsection{Commutation of the degree-two Brandt operator}
+\begin{proposition}\label{prop:brandt}
+For every integer $n \ge 0$ and all $0 \le i, j < h$,
+\[
+\sum_{k=0}^{h-1} T_2(i, k)\, r_{kj}(n) = \sum_{k=0}^{h-1} T_2(j, k)\, r_{ik}(n).
+\]
+Consequently, each formal linear combination of isometry classes
+\[
+D_2(i, j) = \sum_{k=0}^{h-1} T_2(i, k)[L_{kj}] - \sum_{k=0}^{h-1} T_2(j, k)[L_{ik}]
+\]
+lies in the kernel of the linear map $[L] \mapsto \theta_L(q)$.
+\end{proposition}
+
+\begin{proof}
+For $n \ge 1$, let $B(n)$ be the $h \times h$ matrix with entries $B(n)_{ij} = r_{ij}(n) / w_j$. Let $\widehat{R} = \prod_p R_p$ and $\widehat{B}^\times$ be the finite ideles of $B$. On the space of functions on $B^\times \backslash \widehat{B}^\times / \widehat{R}^\times$, $B(n)$ is the matrix of the Hecke operator attached to the $\widehat{R}^\times$-bi-invariant indicator function $\varphi_n = \mathbf{1}_{S_n}$, where $S_n = \{g \in \widehat{R} \cap \widehat{B}^\times : \nrd(g)\widehat{\Z} = n\widehat{\Z}\}$. Indeed, $\varphi_n$ counts locally principal right $R$-ideals $J = I_i g \subset I_i$ with $g \in S_n$, and each such $J$ in the ideal class of $I_j$ has the form $J = y I_j$ with $y \in L_{ij}$, $\nrd(y) = n$, uniquely determined up to $\Ocal_l(I_j)^\times$ of size $w_j$.
+
+The indicator function factors over all finite primes as $\varphi_n = \bigotimes_p \varphi_{n,p}$, where $\varphi_{n,p}$ is the indicator of $R_p \cap \nrd^{-1}(p^{v_p(n)}\Z_p^\times)$. For the good prime $\ell = 2$:
+\begin{itemize}
+\item At $p = 2$, $R_2 = \Ocal_2 \cong M_2(\Z_2)$, so both $\varphi_{2,2}$ and $\varphi_{n,2}$ belong to the commutative spherical Hecke algebra of $\GL_2(\Q_2)$ relative to $\GL_2(\Z_2)$.
+\item At every odd prime $p \neq 2$, $v_p(2) = 0$, so $\varphi_{2,p} = \mathbf{1}_{R_p^\times}$ is the identity element of the local Hecke algebra at $p$. Crucially, this holds at the ramified prime $p = 3$ as well: if $y \in R_3$ has $\nrd(y) \in \Z_3^\times$, then $\bar{y} = \trd(y) - y \in R_3$, so $y^{-1} = \bar{y}/\nrd(y) \in R_3$, whence $R_3 \cap \nrd^{-1}(\Z_3^\times) = R_3^\times$.
+\end{itemize}
+Therefore $\varphi_2 * \varphi_n = \varphi_n * \varphi_2$ for \emph{every} $n \ge 1$, including $n$ divisible by $3$ (the possibly noncommutative local factor $\varphi_{n,3}$ is convolved only with the local identity $\mathbf{1}_{R_3^\times}$). Hence $B(2) B(n) = B(n) B(2)$. Since $r_{kj} = r_{jk}$ (from conjugation $L_{kj} = \overline{L_{jk}}$), we have $B(2)_{kj} = r_{kj}(2)/w_j = T_2(j, k) w_k / w_j$ and $B(2)_{ik} = T_2(i, k)$. Taking the $(i, j)$ entry of $B(2) B(n) = B(n) B(2)$ and multiplying by $w_j$ yields
+\[
+\sum_{k=0}^{h-1} T_2(i, k) r_{kj}(n) = \sum_{k=0}^{h-1} \frac{r_{ik}(n)}{w_k} \cdot T_2(j, k) w_k = \sum_{k=0}^{h-1} T_2(j, k) r_{ik}(n).
+\]
+For $n = 0$, $r_{ij}(0) = 1$ for all $i, j$, and both sides equal the common row sum $\sum_k T_2(i,k) = 3$. Because $\theta_L$ depends only on the isometry class $[L]$, applying $[L] \mapsto \theta_L$ to $D_2(i, j)$ kills every coefficient $q^n$ ($n \ge 0$).
+\end{proof}
+
+\subsection{Canonical rebuild and exact certificates (Section~B)}\label{sec:brandt-cert}
+Rebuilding both orders directly from their definitions in pure standard-library Python (\pkg{check/refpack/quaternion.py}, \pkg{brandt.py}) yields:
+\begin{itemize}
+\item \textbf{Level $243$ ($R_{243} = \Z[i] + 9\Ocal$):} $[\Ocal_3^\times : R_{243,3}^\times] = 5832/72 = 81$, $h = 14$ right ideal classes, mass $\sum_{k=0}^{13} 1/w_k = 27/4 = 81/12$, $10$ isometry classes of left-order norm forms, and $65$ connecting-lattice isometry classes across $105$ unordered slots. Every row of $T_2$ sums to $3$ with exact unit-weighted symmetry. Explicit diagonal sign matrices in $\GL_4(\Z)$ map canonical connecting-lattice classes $39$ and $27$ directly onto the literal Gram matrices $A_0$ and $A_1$. Exact rational linear algebra finds $37$ hubs $(i, j)$ with integer weights $c_{ij}$ satisfying
+\[
+\sum c_{ij} D_2(i, j) = 18\bigl([L_{39}] - [L_{27}]\bigr)
+\]
+identically. (The span of all $91$ vectors $D_2(i, j)$ has rank $50$ modulo both $10^9 + 7$ and $2^{31}-1$.)
+\item \textbf{Level $729$ ($R_{729} = \Z[x] + 9\pi\Ocal$):} $[\Ocal_3^\times : R_{729,3}^\times] = 472392/1458 = 324$, $h = 54$ right ideal classes, mass $\sum_{k=0}^{53} 1/w_k = 27 = 324/12$, $6$ isometry classes of left-order norm forms, and $153$ connecting-lattice isometry classes across $1485$ unordered slots. Explicit diagonal sign matrices in $\GL_4(\Z)$ map canonical connecting-lattice classes $16$ and $113$ directly onto $B_0$ and $B_1$. Exact rational linear algebra finds $35$ hubs $(i, j)$ with integer weights $c_{ij}$ satisfying
+\[
+\sum c_{ij} D_2(i, j) = 12\bigl([L_{16}] - [L_{113}]\bigr)
+\]
+identically. (The span of all $1431$ vectors $D_2(i, j)$ has rank $117$ modulo both test primes.)
+\end{itemize}
+By Proposition~\ref{prop:brandt}, $\theta_{A_0} = \theta_{A_1}$ and $\theta_{B_0} = \theta_{B_1}$. Neither proof (Section~\ref{sec:orbit} or Section~\ref{sec:brandt}) uses theta coefficients beyond $r(1)$ and $r(2)$; short theta prefixes serve only as hash keys prior to exact isometry tests.
+
+% ===========================================================================
+\section{Nonisometry, Covering Spectra, Placements, and Local Isolation}\label{sec:geom}
+
+\subsection{Nonisometry and automorphism groups}\label{sec:noniso}
+Example~\ref{ex:small} already proves $A_0 \not\cong A_1$ and $B_0 \not\cong B_1$ by hand from the ranks of the first three short-vector shells: $[2, 3]$ at squared lengths $(10, 16, 18)$ for level $243$, and $[3, 2]$ at squared lengths $(24, 28, 34)$ for level $729$. Independently, exact Fincke--Pohst enumeration (\pkg{check/refpack/lattice.py}, Section~A) confirms both nonisometries and shows that all four lattices have minimal orthogonal group $O(A_0) = O(A_1) = O(B_0) = O(B_1) = \{\pm I\}$. (In particular, all four lattices are orthogonally indecomposable, since any nontrivial orthogonal splitting would supply an extra reflection of order $2$.)
+
+\subsection{Covering spectra of the flat tori}\label{sec:covering}
+Following de Smit, Gornet, and Sutton \cite[Example~4.7, p.~515]{DGS2010}, for a flat torus $T = \R^4/\Z^4$ with metric Gram $G$, let $\Fil_\delta$ be the subgroup of $\Z^4$ generated by all lattice vectors $v$ with $v^{\mathsf{T}} G v < \delta^2$. The covering spectrum is $\CovSpec(T) = \frac{1}{2}\Jump(\Fil)$, where $\Jump(\Fil)$ is the set of thresholds $\delta$ at which $\Fil_\delta$ jumps. Equivalently, $4 \CovSpec(T)^2$ is the set of squared jump lengths in native Gram units.
+
+Exact enumeration through the maximum LLL-reduced diagonal length and canonical Hermite normal form detection after each complete norm shell (Section~E) yields the squared jump lengths:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Level & First member ($A_0$ / $B_0$) & Second member ($A_1$ / $B_1$)\\
+\midrule
+$243$ & $10,\, 16,\, 20,\, 28$ & $10,\, 16,\, 18,\, 28$\\
+$729$ & $24,\, 28,\, 34,\, 36$ & $24,\, 28,\, 36$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every jump here is a rank increase (at level $729$, the second member jumps from rank $2$ directly to rank $4$ at squared length $36$, so even the cardinalities of $\CovSpec$ differ: $4$ versus $3$). As a validation control, the exact same filtration routine reproduces all three rows of \cite[Example~8.1, p.~531]{DGS2010}, including the third row $(1,7,13,19)$ where the covering-spectrum sets $\{4,8,10\}$ coincide while the rank increments $(1,2,1)$ versus $(1,1,2)$ differ. This supplies a third, geometric proof of nonisometry for both pairs.
+
+\subsection{Relative-index-three placements and the five isospectral neighbours}\label{sec:placements}
+Exact enumeration of integral solutions to $N^{\mathsf{T}} G N = d^2 H$ (Section~A) establishes:
+\begin{itemize}
+\item For $d = 2$: there is \emph{no} integral matrix $N$ with $N^{\mathsf{T}} G_0 N = 4 G_1$ or $N^{\mathsf{T}} G_1 N = 4 G_0$, at either level. Hence neither pair admits a placement of relative index $2$.
+\item For $d = 3$: there are exactly $6$ integral matrices $N$ with $N^{\mathsf{T}} G_0 N = 9 G_1$ and $\rank_{\F_3}(N) = 1$, and $6$ in the reverse direction. Since $O(G_0) = O(G_1) = \{\pm I\}$, the action $N \mapsto \pm N$ leaves exactly $3$ inequivalent placements of relative index $3$ at each level (explicit matrices in Appendix~\ref{app:data}). In each case, the ambient placement numerator $3 P_0^{-1} P_1$ from Section~\ref{sec:orbit} is one of the $6$ signed maps.
+\end{itemize}
+
+\begin{proposition}[Relative-index-three isospectral neighbours]\label{prop:neigh}
+Fix a member $C$ of either pair. Let $M \subset \Q \otimes C$ be any lattice with $[M : M \cap C] = 3$ and $\Theta_M = \Theta_C$. Then $M$ is one of exactly five lattices: two isometric to $C$ and three isometric to its mate.
+\end{proposition}
+
+\begin{proof}
+Put $K = C \cap M$. By Section~\ref{sec:uniqueness} (Step~1), $\Theta_M = \Theta_C$ fixes the covolume, so $\operatorname{covol}(M) = \operatorname{covol}(C)$. Then $\operatorname{covol}(K) = [C : K]\operatorname{covol}(C) = [M : K]\operatorname{covol}(M)$ yields $[C : K] = [M : K] = 3$. Since $|M/K| = 3$, we have $3M \subset K \subset C$, and multiplication by $3$ identifies $M/K$ with $(3M + 3C)/3C \subset C/3C$. Thus, in a basis of $C$ with Gram $G$ and a basis of $M$ with Gram $H$, the basis matrix $N$ of $3M$ in $C$-coordinates satisfies $N^{\mathsf{T}} G N = 9H$ and $\rank_{\F_3}(N) = 1$. Conversely, these two conditions imply $[M : C \cap M] = 3$ and (via equal determinants) $[C : C \cap M] = 3$.
+
+By Theorem~\ref{thm:main}(b) (proved independently in Section~\ref{sec:uniqueness}), the only possible isometry types for $H$ are $G_0$ and $G_1$. Complete enumeration of all integral $N$ with $N^{\mathsf{T}} G N = 9 H$ and $\rank_{\F_3}(N) = 1$, followed by deduplication of column lattices via canonical Hermite normal form (Section~F; no ambient lattice or hull assumed), yields exactly $2$ distinct lattices isometric to $C$ and $3$ distinct lattices isometric to its mate, for every one of the four members.
+\end{proof}
+
+\subsection{Local isolation with independent real metrics}\label{sec:isolation}
+\begin{theorem}[Local isolation up to common scaling]\label{thm:isolation}
+Let $(G_0, G_1)$ be $(A_0, A_1)$ with $m = 31$, or $(B_0, B_1)$ with $m = 56$. Let $0 < \varepsilon < \frac{1}{2m+1}$. Suppose $X_0, X_1 \in \operatorname{Sym}_4(\R)$ satisfy $-\varepsilon G_i \prec X_i \prec \varepsilon G_i$ for $i = 0, 1$ in the L\"owner positive-definite order. If $\Theta_{G_0 + X_0} = \Theta_{G_1 + X_1}$, then $(X_0, X_1) = t(G_0, G_1)$ for a single real number $t \in (-\varepsilon, \varepsilon)$.
+\end{theorem}
+
+\begin{proof}
+For each $i \in \{0, 1\}$ and integer $n \ge 1$, let $S_i(n) = \{v \in \Z^4 : \frac{1}{2} v^{\mathsf{T}} G_i v = n\}$ be the $n$-th half-norm shell of $G_i$. The hypothesis $-\varepsilon G_i \prec X_i \prec \varepsilon G_i$ means that for every nonzero $v \in \Z^4$,
+\[
+(1 - \varepsilon)\frac{v^{\mathsf{T}} G_i v}{2} < \frac{v^{\mathsf{T}}(G_i + X_i)v}{2} < (1 + \varepsilon)\frac{v^{\mathsf{T}} G_i v}{2}.
+\]
+In particular, $G_i + X_i$ is positive definite, and every vector $v \in S_i(n)$ has perturbed half-norm strictly inside the open band $I_n = (n(1-\varepsilon),\, n(1+\varepsilon))$. Because $\varepsilon < \frac{1}{2m+1}$, for every integer $n$ with $1 \le n \le m$ we have
+\[
+n(1 + \varepsilon) < (n+1)(1 - \varepsilon) \qquad \Longleftrightarrow \qquad (2n+1)\varepsilon < 1,
+\]
+and every vector with unperturbed half-norm $\ge m+1$ has perturbed half-norm strictly above $(m+1)(1-\varepsilon) > m(1+\varepsilon)$. Hence the open bands $I_1, \dots, I_m$ are pairwise disjoint, and for each $n \le m$ the vectors of $G_i + X_i$ whose perturbed half-norm lies in $I_n$ are \emph{precisely} the elements of $S_i(n)$, with no spillover from any other shell.
+
+If $\Theta_{G_0 + X_0} = \Theta_{G_1 + X_1}$, the multisets of perturbed half-norms inside each band $I_n$ ($1 \le n \le m$) must coincide. Summing the perturbed half-norms over $I_n$ and subtracting the equal unperturbed sums $\sum_{v \in S_0(n)} n = \sum_{w \in S_1(n)} n$ (since $|S_0(n)| = |S_1(n)|$) gives the exact homogeneous linear equations
+\begin{equation}\label{eq:moment}
+\sum_{v \in S_0(n)} v^{\mathsf{T}} X_0 v - \sum_{w \in S_1(n)} w^{\mathsf{T}} X_1 w = 0 \qquad (1 \le n \le m)
+\end{equation}
+in the $20$ independent real entries of $(X_0, X_1) \in \operatorname{Sym}_4(\R) \times \operatorname{Sym}_4(\R)$. Notice that $(G_0, G_1)$ always lies in the kernel of \eqref{eq:moment}, because $\sum_{v \in S_0(n)} v^{\mathsf{T}} G_0 v = 2n|S_0(n)| = 2n|S_1(n)| = \sum_{w \in S_1(n)} w^{\mathsf{T}} G_1 w$.
+
+Exact rational Gaussian elimination on the integer coefficient matrix of \eqref{eq:moment} (Section~A) proves that its rank over $\Q$ (hence over $\R$) reaches $19$ by $n = 31$ at level $243$ and by $n = 56$ at level $729$. Therefore the kernel is precisely the $1$-dimensional line $\R(G_0, G_1)$, so $(X_0, X_1) = t(G_0, G_1)$ for a unique $t \in (-\varepsilon, \varepsilon)$. Conversely, common positive rescaling clearly preserves equality of theta series.
+\end{proof}
+
+% ===========================================================================
+\section{Exact Multiplicity Two Among All Euclidean Lattices}\label{sec:uniqueness}
+
+We now prove Theorem~\ref{thm:main}(b): no third Euclidean lattice of any rank shares either theta series.
+
+\begin{theorem}\label{thm:unique}
+Let $L$ be any positive definite lattice of any rank in a real inner product space with $\Theta_L = \Theta_{A_0}$ (respectively $\Theta_L = \Theta_{B_0}$). Then $L$ is isometric to $A_0$ or $A_1$ (respectively $B_0$ or $B_1$).
+\end{theorem}
+
+\begin{proof}
+We proceed in five steps. Steps~1--3 are analytical/local proofs establishing that $L$ lies in the same genus as the pair; Steps~4--5 combine the Conway--Sloane mass formula with verified finite Kneser $5$-neighbour trees and Sturm-bound theta comparisons.
+
+\medskip
+\noindent\textbf{Step 1 (Rank, determinant, and even integrality).}
+Let $r = \rank(L)$ and let $G$ be a real Gram matrix of $L$. By Poisson summation, as $s \to 0^+$,
+\[
+\Theta_L(s) = \sum_{x \in \Z^r} e^{-s x^{\mathsf{T}} G x / 2} \sim \left(\frac{2\pi}{s}\right)^{r/2} (\det G)^{-1/2}.
+\]
+Matching the leading asymptotic against $\Theta_{G_0}(s)$ fixes $r = 4$ and $\det G = \det G_0$ ($3^{10}$ at level $243$; $3^{12}$ at level $729$). Every squared norm $x^{\mathsf{T}} G x$ appearing in $\Theta_L$ is an even nonnegative integer. By polarization, $2 x^{\mathsf{T}} G y = (x+y)^{\mathsf{T}} G(x+y) - x^{\mathsf{T}} G x - y^{\mathsf{T}} G y \in 2\Z$, so $G \in M_4(\Z)$ is an even integral Gram matrix of determinant $3^{10}$ (respectively $3^{12}$).
+
+\medskip
+\noindent\textbf{Step 2 (Exact recovery of the $3$-adic genus from normalized Gauss sums).}
+Write $f(x) = \frac{1}{2} x^{\mathsf{T}} G x \in \Z$. For every positive integer $m$, let $\zeta_m = e^{2\pi i / m}$ and define the normalized quadratic Gauss sum
+\[
+S_m(G) = \frac{1}{m^4} \sum_{x \in (\Z/m\Z)^4} \zeta_m^{f(x)} \in \Q(\zeta_m).
+\]
+Because $f(y + mz) \equiv f(y) \pmod{m}$, the phase $\zeta_m^{f(x)}$ depends only on $x \bmod m\Z^4$. For each fixed coset $c + m\Z^4$, Poisson summation on the shifted lattice $m\Z^4$ gives
+\[
+\sum_{x \in c + m\Z^4} e^{-s f(x)} = m^{-4}\left(\frac{2\pi}{s}\right)^2 (\det G)^{-1/2} \Bigl(1 + O(e^{-\kappa/s})\Bigr) \qquad (s \to 0^+)
+\]
+for a constant $\kappa > 0$ depending on $G$ and $m$, so every coset carries the same leading Gaussian mass $m^{-4}$ relative to $\Theta_L(s)$. Multiplying each coset by $\zeta_m^{f(c)}$ and summing over $c \in (\Z/m\Z)^4$ gives
+\[
+S_m(G) = \lim_{s \to 0^+} \frac{\sum_{n=0}^{\infty} r_L(n)\, \zeta_m^n\, e^{-sn}}{\sum_{n=0}^{\infty} r_L(n)\, e^{-sn}}.
+\]
+Hence every $S_m(G)$ is completely determined by $\Theta_L$.
+
+Now take $m = 3^k$ ($k \ge 1$). Over $\Z_3$, since $3$ is odd, $f$ diagonalizes by a unimodular transformation $U \in \GL_4(\Z_3)$ to $f(Uy) = \sum_{j=1}^4 a_j y_j^2$ with $a_j = 3^{e_j} u_j$, $u_j \in \Z_3^\times$, $0 \le e_1 \le e_2 \le e_3 \le e_4$. (Note the normalization subtlety between $G$ and $f = G/2$: since $2^{-1} \equiv 2 \equiv -1 \pmod{3}$, dividing an odd-rank Jordan block of $G$ by $2$ flips its Legendre unit sign, whereas an even-rank block's determinant is multiplied by $(2^{-1})^{2t}$, a square, leaving its sign unchanged. Thus at level $243$, $G$ and $f$ both have symbol $1^{+2}\,243^{+2}$, whereas at level $729$, $G$ has symbol $1^{+1}\,3^{-1}\,243^{-1}\,729^{+1}$ and $f = G/2$ has symbol $1^{-1}\,3^{+1}\,243^{+1}\,729^{-1}$.)
+
+Reduction of $U$ modulo $3^k$ yields a bijection of $(\Z/3^k\Z)^4$, so $S_{3^k}(G) = \prod_{j=1}^4 s(a_j, 3^k)$, where for $a = 3^e u$ ($3 \nmid u$) and $h = \max(k - e, 0)$,
+\[
+s(3^e u, 3^k) = \frac{1}{3^k} \sum_{y=0}^{3^k-1} \zeta_{3^k}^{3^e u y^2} = \frac{1}{3^h} \sum_{y=0}^{3^h-1} \zeta_{3^h}^{u y^2}.
+\]
+We evaluate this sum elementarily and exactly in $\Q(\zeta_{3^k})$:
+\begin{itemize}
+\item For $h = 0$: $s = 1$.
+\item For $h = 1$: writing $\omega = \zeta_3 = \zeta_{3^k}^{3^{k-1}} = -\frac{1}{2} + \frac{i\sqrt{3}}{2}$, we have $1 + 2\omega = +i\sqrt{3}$ and $1 + 2\omega^2 = -(1+2\omega) = -i\sqrt{3}$, so
+\[
+s(u, 3) = \frac{1 + 2\omega^u}{3} = \left(\frac{u}{3}\right)\frac{1 + 2\omega}{3} = 3^{-1/2} i \left(\frac{u}{3}\right).
+\]
+\item For $h \ge 2$: write $y = y_0 + 3^{h-1} b$ with $0 \le y_0 < 3^{h-1}$ and $b \in \{0,1,2\}$. Since $2(h-1) \ge h$, we have $y^2 \equiv y_0^2 + 2\cdot 3^{h-1} y_0 b \pmod{3^h}$. Summing over $b$ cancels all terms with $3 \nmid y_0$ and multiplies terms with $y_0 = 3 y'$ ($0 \le y' < 3^{h-2}$) by $3$, giving $s(u, 3^h) = 3^{-1} s(u, 3^{h-2})$.
+\end{itemize}
+By induction on $h$,
+\begin{equation}\label{eq:gauss1d}
+s(3^e u, 3^k) =
+\begin{cases}
+3^{-h/2} & \text{if } h \text{ is even},\\[2pt]
+3^{-(h+1)/2}\left(\frac{u}{3}\right)(1 + 2\omega) = 3^{-h/2} i \left(\frac{u}{3}\right) & \text{if } h \text{ is odd}.
+\end{cases}
+\end{equation}
+Because $H = \sum_{j=1}^4 h_j$ has the same parity as $o = \#\{j : h_j \text{ odd}\}$, every four-variable normalized sum $S_{3^k}(G)$ lies inside the quadratic cyclotomic field $\Q(\omega) = \Q(\sqrt{-3}) \subset \Q(\zeta_{3^k})$. From \eqref{eq:gauss1d}:
+\begin{enumerate}[label=(\alph*)]
+\item $|S_{3^k}(G)|^2 = 3^{-\sum_{j=1}^4 \max(k - e_j, 0)}$ for every $k \ge 1$. The first differences of $\sum_j \max(k - e_j, 0)$ in $k$ equal $\#\{j : e_j < k\}$, recovering every Jordan block rank $n_e$.
+\item Knowing all ranks $n_e$, for each exponent $e$ with $n_e > 0$ the sign of $S_{3^{e+1}}(G)$ (after dividing out the known powers of $3^{-1/2}$ and $i$) equals the product of the Legendre symbols $\bigl(\frac{\det f_{e'}}{3}\bigr)$ over all $e' \le e$ with $e' \equiv e \pmod{2}$. Inducting on $e$ recovers the determinant square class of every Jordan block $f_e$.
+\end{enumerate}
+At an odd prime, the Jordan ranks and block determinant square classes completely determine the $\Z_3$-isometry class of $L_3$ (O'Meara \cite[92:2]{OMeara}). Therefore $L_3 \cong (G_0)_3$.
+
+\paragraph{Exact cyclotomic verification (Section~D)}
+To eliminate all floating-point arithmetic from the verification of Step~2, \pkg{check/refpack/exact\_gauss.py} represents unnormalized sums $3^{4k} S_{3^k}(G)$ as exact integer vectors in $\Z[\zeta_{3^k}] = \Z[t]/(1 + t^{3^{k-1}} + t^{2\cdot 3^{k-1}})$ and normalized sums in $\Q(\omega)$ using exact fractions:
+\begin{itemize}
+\item \emph{Normalization controls:} exact $4$-variable residue counts on $2I_4$, $\operatorname{diag}(2,2,2,4)$, and $\operatorname{diag}(2,6,6,6)$ at $k = 1, 2$ match \eqref{eq:gauss1d} identically, confirming $+i\sqrt{3} = 1 + 2\omega$ and the $3^{-4k}$ normalization.
+\item \emph{All $k = 1, \dots, 7$ at both levels:} explicit integer matrices $\widetilde{U} \in M_4(\Z)$ with $\det(\widetilde{U}) \not\equiv 0 \pmod{3}$ are independently certified to diagonalize $f \bmod 3^k$ for every $k \in \{1, \dots, 7\}$ (moduli $3$ through $2187$, covering every Jordan exponent up to $e = 6$). Multiplying the four exact $1$-variable residue counts modulo $\Phi_{3^k}(t)$ reproduces the exact $\Q(\omega)$ values in Table~\ref{tab:gauss} identically. For $k = 1, 2, 3$, unfactored $4$-variable enumeration over all $3^{4k}$ residues ($81, 6561, 531441$ points) agrees identically with both the certified $1$-variable product and \eqref{eq:gauss1d}.
+\item \emph{Exact universe distinctness:} among all $98$ admissible rank-$4$ $\Z_3$-Jordan data of determinant $3^{10}$ (level $243$) and all $155$ of determinant $3^{12}$ (level $729$), the exact $\Q(\omega)$-valued sequences $(S_{3^k})$ are pairwise distinct (already separated by $k \le 5$ and $k \le 6$ respectively).
+\item \emph{Legacy diagnostic and wrong-sign controls:} the legacy floating-point diagnostic agrees with the complex embedding of the exact $\Q(\omega)$ values to within $3.1 \times 10^{-16}$, and four genuine wrong-sign controls are explicitly rejected: (1) flipping the level-$243$ symbol to $1^{-2}\,243^{-2}$ (rejected at $k=1$); (2) the distinct level-$729$ genus $1^{-1}\,3^{-1}\,243^{-1}\,729^{-1}$ (rejected at $k=1$); (3) flipping only the high-exponent blocks at level $729$ to $1^{+1}\,3^{-1}\,243^{+1}\,729^{-1}$ (agrees for all $k \le 5$, invisible to $k \le 3$ checks, caught at $k = 6$); and (4) reversing the Gauss phase $\varepsilon_3 = -i$ (rejected at level $729$, $k=1$).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{rccccccccc}
+\toprule
+$k$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$\\
+\midrule
+$S_{3^k}(A_0) = S_{3^k}(A_1)$ & $-\frac{1}{3}$ & $\frac{1}{9}$ & $-\frac{1}{27}$ & $\frac{1}{81}$ & $-\frac{1}{243}$ & $-\frac{1}{2187}$ & $-\frac{1}{19683}$\\[4pt]
+$S_{3^k}(B_0) = S_{3^k}(B_1)$ & $-\frac{i\sqrt{3}}{3}$ & $\frac{i\sqrt{3}}{9}$ & $-\frac{i\sqrt{3}}{27}$ & $\frac{i\sqrt{3}}{81}$ & $-\frac{i\sqrt{3}}{243}$ & $-\frac{1}{729}$ & $-\frac{1}{6561}$\\
+\bottomrule
+\end{tabular}
+\caption{Exact normalized Gauss sums $S_{3^k} \in \Q(\omega)$ (where $i\sqrt{3} = 1 + 2\omega$) verified in $\Z[\zeta_{3^k}]$ for all $k = 1, \dots, 7$.}\label{tab:gauss}
+\end{table}
+
+\medskip
+\noindent\textbf{Step 3 (All other places).}
+For every odd prime $p \neq 3$, $L_p$ is unimodular of rank $4$ and fixed determinant $3^{10}$ or $3^{12}$, so $L_p \cong (G_0)_p$. At $p = 2$, $L_2$ is even unimodular of rank $4$, hence isometric either to $H \oplus H$ (determinant $1 \bmod 8$) or to $H \oplus A_{\mathrm{aniso}}$ (determinant $-3 \bmod 8$); since $\det G \equiv 1 \pmod 8$, $L_2 \cong H \oplus H \cong (G_0)_2$ (O'Meara \cite[93:16]{OMeara}). At $\infty$, $L$ is positive definite. Thus $L$ lies in the genus of $G_0$.
+
+\medskip
+\noindent\textbf{Step 4 (Complete genus enumeration via $5$-neighbour trees and mass).}
+For a rank-$4$ even integral lattice of odd square determinant $d = 3^{2u}$, the Conway--Sloane mass formula \cite{ConwaySloaneMass} (independently coded in \pkg{check/refpack/genus.py} and validated on the single-class control $A_2 \oplus A_2$, where $\operatorname{mass} = 1/288 = 1/|O(A_2 \oplus A_2)|$, as well as against SageMath's \texttt{Genus.mass()}) gives
+\[
+\operatorname{mass}(\mathcal{G}_{243}) = \frac{729}{32}, \qquad \operatorname{mass}(\mathcal{G}_{729}) = \frac{243}{8}.
+\]
+The file \pkg{check/data/\allowbreak GENUS\_CENSUS.json} (regenerable from scratch in pure Python by \pkg{check/\allowbreak regenerate\_data.py}) lists $65$ classes at level $243$ and $81$ classes at level $729$. Classes $0$ and $1$ are literally $(A_0, A_1)$ (respectively $(B_0, B_1)$), which share the same $3$-adic Jordan symbol and determinant. Every subsequent class $k \ge 2$ is given with a parent $j < k$ and an integer matrix $N$ satisfying $N^{\mathsf{T}} G_j N = 25 G_k$ and $|\det N| = 5^4$. Then $N/5 \in \GL_4(\Z_q)$ for every prime $q \neq 5$, while at $q = 5$ both lattices are unimodular of the same determinant, so every listed class lies in the genus. Section~C recomputes every $|O(L)|$ from scratch, verifies
+\[
+\sum_{k=0}^{64} \frac{1}{|O(L_k)|} = \frac{729}{32} \quad (\text{level } 243), \qquad \sum_{k=0}^{80} \frac{1}{|O(L_k)|} = \frac{243}{8} \quad (\text{level } 729),
+\]
+and confirms pairwise nonisometry via distinct theta prefixes together with $G_0 \not\cong G_1$. Any missing isometry class would strictly reduce the sum below the genus mass, so the lists are complete.
+
+\medskip
+\noindent\textbf{Step 5 (Sturm-bound separation).}
+Computing theta series through the weight-$2$ Sturm bounds $54$ (level $243$) and $162$ (level $729$) for all $65$ (respectively $81$) classes shows that the \emph{only} repeated theta prefix in each genus is $\{0, 1\}$ (Section~C). Every other class already differs below the Sturm bound, so $L$ is isometric to $G_0$ or $G_1$.
+\end{proof}
+
+% ===========================================================================
+\section{Ambient Comparison, Related Work, and Prior Attribution}\label{sec:prior}
+
+\subsection{Comparison with de Smit--Gornet--Sutton and Gordon--Kappeler}\label{sec:dgs}
+The orbit-balance mechanism of Section~\ref{sec:orbit} belongs to the Gassmann--Sunada tradition for flat tori \cite{Sunada1985,Berard1992,Berard1993}. In particular, de Smit, Gornet, and Sutton \cite[Example~8.1 and Remark~8.2, pp.~531--532]{DGS2010} present the integral group-ring construction $A = \Z[V_4]$, $G = A \rtimes V_4$, with subgroups
+\[
+H = \langle 3A,\, \sigma+\tau+\rho,\, 1+\rho-\tau\rangle, \qquad H' = \langle 3A,\, 1+\sigma+\tau,\, 1+\rho-\tau\rangle,
+\]
+explicitly crediting Gordon and Kappeler \cite[\S4.4]{GordonKappeler1995} for the Gassmann--Sunada description of Conway and Sloane's lattices $L^\pm$ (\emph{``our lattice $H$ is denoted $L$ in [GK] and $L^+$ in [CS]''}). Moreover, Remark~8.2 explicitly considers modulus $9$, stating that \emph{``$H/9A$ and $H'/9A$ are not jump equivalent in $G/9A$''}. Thus modulus-$9$ quotients of flat tori are explicitly discussed in the published literature. (Note that we know \cite[\S4.4]{GordonKappeler1995} only through the quotation and bibliographic reference in \cite{DGS2010}; we did not obtain full-text access to \cite{GordonKappeler1995}, so what \S4.4 contains beyond the cited construction remains open to us.)
+
+However, the subgroup structure and metric rigidity of our pairs are fundamentally different (verified directly in Section~G of \pkg{check/verify.py}):
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+Feature & DGS Ex.\ 8.1 / Rem.\ 8.2 (CS family) & Present pairs ($243$ and $729$)\\
+\midrule
+Ambient lattice \& group & $A = \Z[V_4]$, point group $V_4$ (order $4$) & $A_2\oplus A_2$ ($|\Gamma|=72$); $A_{729}$ ($|\Gamma|=36$)\\
+Contains $3 \times \text{ambient}$? & Yes ($3A \subset H, H'$) & No ($3M \not\subset C, F$)\\
+Mod-$9$ subgroup order \& type & Order $729$, type $(9,9,3,3)$ & Order $81$, type $(9,9)$ (free over $\Z/9$)\\
+Mod-$9$ intersection order & $243$ (pull-back of mod-$3$ planes) & $27$ (genuine mod-$9$ lift)\\
+$\Gamma$-invariant metric dimension & $4$-dimensional family (CS parameters) & $1$-dimensional (scalar only)\\
+Deformation behavior & $4$-parameter non-scaling family & Locally isolated up to scale (Thm.~\ref{thm:isolation})\\
+Least relative index & $2$ (every CS pair has index-$2$ placement) & $3$ (no index-$2$ placement; \S\ref{sec:placements})\\
+\bottomrule
+\end{tabular}
+\caption{Exact structural comparison with the modulus-$3/9$ construction of de Smit--Gornet--Sutton \cite{DGS2010}.}\label{tab:dgs}
+\end{table}
+
+\subsection{Comparison with quaternion-order and quadratic-form literature}\label{sec:quat-lit}
+In Section~\ref{sec:brandt} both pairs appear as off-diagonal connecting-ideal norm forms of special orders of $3$-power level in $B_{3,\infty}$, placing them near the theory of Brandt matrices for non-Eichler orders at ramified primes (Pizer \cite{Pizer1976,Pizer1980}; Hijikata, Pizer, and Shemanske \cite{HPS1989}; Hashimoto \cite{Hashimoto2006}; Luo and Zhou \cite{LuoZhou2025}):
+\begin{itemize}
+\item \textbf{Luo and Zhou \cite[Table~3, p.~27]{LuoZhou2025}:} for level $(N_1, N_2) = (3^5, 1)$ they tabulate class number $h = 14$ and type number $T = 10$. Our canonical order $R_{243} = \Z[i] + 9\Ocal$ has $14$ right ideal classes and $10$ isometry classes of left-order norm forms (Section~G). We do not formally verify that their local order specification is conjugate to ours, though the numerical invariants agree.
+\item \textbf{Hashimoto \cite{Hashimoto2006}:} sections~1--2 and~4 study local orders of odd ramified-prime exponent (thus including level $(243, 1)$, while level $729 = 3^6$ lies outside its odd-exponent ramified convention) and investigate norm theta series of \emph{orders} (Conjecture~4.3). Because our members satisfy $r(1) = 0$ (Section~G), neither member is the norm form of any order (every order contains $1$, which has half-norm $1$); they are strictly connecting ideals, so Hashimoto's order-theta comparisons address different lattices.
+\item \textbf{Classical four-dimensional pairs and tables:} Schiemann \cite{Schiemann1990} searched even quaternary forms up to discriminant $3000$; Nipp's tables \cite{Nipp} end at discriminant $1732$; Earnest and Nipp \cite{EarnestNipp1991} gave determinant $7^2 \cdot 1729$ (which lies in Conway--Sloane's family). Conway and Sloane's four-parameter pairs $L^\pm(a,b,c,d)$ \cite{ConwaySloane1992} all have relative index $2$ (excluded here by Section~\ref{sec:placements}) and deform in a $4$-parameter family (excluded by Theorem~\ref{thm:isolation}); indeed, the Conway--Sloane instances at the same determinants ($L^\pm(3,9,27,81)$ and $L^\pm(3,9,81,243)$) lie in different $3$-adic genera ($1^+3^+81^+243^+$ and $1^+3^+243^+729^+$). Shiota's examples \cite{Shiota1991} arise at prime levels.
+\item \textbf{Code-based flat tori:} Nilsson, Rowlett, and Rydell \cite[Prop.~3.12]{NilssonRowlettRydell} treat codes in $(\Z/q\Z)^n$ with equal weight distributions under coordinate permutations; Astorsdotter, Hultin, and Karlsson \cite{Chalmers2024} searched prime moduli $q \le 11$ in dimension $4$ with the standard Euclidean metric and signed permutations, finding no pairs and suggesting composite $q$ (such as $9$) as future work. Here the ambient metrics are non-Euclidean ($A_2 \oplus A_2$ and $A_{729}$) and the balancing groups are their rigid isometry subgroups of orders $72$ and $36$.
+\item \textbf{Companion preprints by the same author:} The classification of index-$2$ theta-equal pairs \cite{Paper1} excludes these pairs because their least relative index is $3$. The multiplicity-two family \cite{Paper2} has nonsquare determinant class $57$ and deforms continuously. The rank-$4$ exact-three family \cite{ExactThree} has multiplicity $3$ and deforms continuously.
+\end{itemize}
+
+\subsection{Scope and open historical priority}
+This edition covers strictly the two isolated pairs $(A_0, A_1)$ and $(B_0, B_1)$ at levels $243$ and $729$. Eleven further locally isolated relative-index-three pairs found later in the same computational project (at levels $333$ through $873$) have a separate review history and are reserved for a later independently refereed paper.
+
+Our literature comparisons separate the named constructions above, but a literature search cannot prove priority. \emph{Historical priority for these two specific isolated pairs remains open}; we make no claim of precedence and welcome any reference to prior occurrences.
+
+% ===========================================================================
+\section{Reproducibility, Provenance, and AI Assistance}\label{sec:repro}
+
+\subsection{Running the exact verifier and damaged-input control}
+Every computation required by this paper is executed by \pkg{check/verify.py} using only Python~3.9 or later and its standard library (no third-party packages, no network access, no floating-point proof steps):
+\begin{verbatim}
+python -I -B check/verify.py --out results
+\end{verbatim}
+Before importing any mathematical module, \pkg{check/verify.py} validates all $12$ required source and data files under \pkg{check/} against \pkg{check/MANIFEST\_SHA256.txt}. It refuses to run under \texttt{-O} (which would disable internal assertions), runs all $148$ exact checks across Sections~A--G, writes \texttt{results/RESULTS.json}, and checks that the check count ($148$) and timing-stripped mathematical digest match \pkg{check/expected/RESULTS\_DIGEST.json}:
+\begin{center}
+\texttt{cfd2ba12ea8dd9949b86bd7515bb8a846123244855c8ba6b70a74499b1a058a8}.
+\end{center}
+On our reference machine (Windows x64, CPython~3.11.9, one guarded core), the full run completes in $8.52\,\text{s}$ with peak committed memory $15.75\,\text{MiB}$ (peak working set $23.00\,\text{MiB}$). Per-section timings are: A ($0.26\,\text{s}$), B ($4.23\,\text{s}$), C ($0.68\,\text{s}$), D ($2.87\,\text{s}$), E ($0.01\,\text{s}$), F ($0.07\,\text{s}$), G ($0.28\,\text{s}$).
+
+Two damaged-input controls are supported:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Built-in mathematical negative control:} \texttt{python -I -B check/verify.py --damaged} mutates $A_0[0,0]$ from $10$ to $12$ in memory and immediately fails with nonzero exit status on the determinant/level check.
+\item \emph{On-disk integrity control:} modifying any byte of \pkg{check/data/TWO\_PAIRS.json} (or any other file in \pkg{check/}) fails the SHA-256 preflight check with exit status $1$ before any mathematical module is imported.
+\end{enumerate}
+
+To regenerate \pkg{check/data/GENUS\_CENSUS.json} and \pkg{check/data/BRANDT\_CERTIFICATES.json} from scratch from \pkg{check/data/TWO\_PAIRS.json} and the explicit quaternion orders (without SageMath or PARI/GP), run
+\begin{verbatim}
+python -I -B check/regenerate_data.py --out regenerated
+\end{verbatim}
+which completes in about $9\,\text{s}$ on one core and verifies byte-for-byte agreement with \pkg{check/data/}.
+
+\subsection{Independent CAS cross-check and archive provenance}
+Independently of the pure-Python verifier, all key invariants were cross-checked in SageMath~10.9 and PARI~2.17.3 \cite{Sage,PARI}: \texttt{QuaternionAlgebra(QQ,-1,-3)} (ramified at $\{3,\infty\}$), \texttt{Genus.mass()} ($1/288$ on $A_2\oplus A_2$; $729/32$ and $243/8$ on the two pairs), \texttt{qfrep} through twice the Sturm bounds, \texttt{qfisom}, \texttt{qfauto}, the short-vector rank witnesses, and all $28$ exact Gauss sums in Sage's native \texttt{CyclotomicField(3**k)} for $k = 1, \dots, 7$ ($7.43\,\text{s}$, peak $276\,\text{MB}$ RSS).
+
+This cleared public edition supersedes an earlier local referee packet (\texttt{rank4-243-729-\allowbreak referee-r4.zip}), which is retained in private evidence:
+\begin{itemize}[leftmargin=1.8em]
+\item Archive SHA-256:\\
+{\small\texttt{df64c0857a4093433f819028d05dcc2f6d14c7437b3ad1fb4226db69cacf7f6e}}.
+\item Legacy run ($110$ checks, timing-stripped results digest):\\
+{\small\texttt{592e3ea5b17cbd0e36c11df482c67cdef06866b83c48353babfa575271b7ce39}}.
+\end{itemize}
+A provenance audit traced all five data files in that earlier packet to original project-internal scripts (none were third-party tables), verified exact ideal/class bijections and $\GL_4(\Z)$ isometries between its tables and our canonically regenerated pure-Python tables in both directions, and replaced its floating-point Section~D Gauss-sum diagnostic with the exact cyclotomic verification of Section~\ref{sec:uniqueness}. Full details and source rights appear in \pkg{PROVENANCE.md}, \pkg{THIRD\_PARTY.md}, and \pkg{LICENSE.md}.
+
+\subsection{Contributions and AI assistance}\label{sec:ai}
+This research was directed by the human project owner (\textbf{bigjokker}), who set the mathematical questions, verification standards, literature acquisition, and publication scope, and was carried out with substantial assistance from multiple AI systems across different developers acting as researchers, programmers, and internal referees:
+\begin{itemize}
+\item An AI research agent conducted the finite-group search that discovered $(A_0, A_1)$ and $(B_0, B_1)$, formulated the modulo-$9$ orbit proof, the Gauss-sum genus-recovery strategy, the Kneser $5$-neighbour genus enumeration, the quaternion connecting-ideal Brandt-relation approach, the covering-spectrum comparison, and the five-neighbour count.
+\item An independent AI lead/referee (Anthropic Claude) independently verified both pairs, re-derived the Conway--Sloane masses and $5$-neighbour walks, rebuilt the quaternion orders and degree-two Brandt certificates from scratch in standard-library Python, audited the literature attribution against de Smit--Gornet--Sutton and Luo--Zhou, and authored the local r1--r4 referee packet.
+\item A separate AI review session (Anthropic Claude) performed a hull-free $1560$-lattice verification of the five-neighbour count and cold-reviewed the referee packet.
+\item A further AI system (Google Gemini) replaced the floating-point Gauss-sum check with exact cyclotomic $\Z[\zeta_{3^k}]$ and $\Q(\omega)$ arithmetic through $k = 7$ with wrong-sign controls, performed the provenance audit and pure-Python canonical regeneration of the Brandt and genus datasets with explicit $\GL_4(\Z)$ correspondence maps, ran the independent SageMath \texttt{CyclotomicField} cross-check, and drafted this LaTeX manuscript and the outside-reader guide.
+\end{itemize}
+\textbf{Review status.} Every mathematical claim and finite computation has undergone multi-agent internal review and exact automated verification, and every check can be independently repeated from the accompanying archive. \emph{No independent human mathematical refereeing has yet been completed.}
+
+% ===========================================================================
+\appendix
+
+\section{Ambient Data, Bases, Generators, and Placements}\label{app:data}
+
+All matrices act on column vectors. For each level, $P_0^{\mathsf{T}} A P_0 = G_0$, $P_1^{\mathsf{T}} A P_1 = G_1$, $g^{\mathsf{T}} A g = A$ for every generator $g$, and $N^{\mathsf{T}} G_0 N = 9 G_1$ with $\rank_{\F_3}(N) = 1$ for every placement $N$.
+
+\subsection*{Level $243$}
+Ambient Gram $A_{243} = A_2 \oplus A_2$. Member basis matrices ($P_0$ for $A_0$, $P_1$ for $A_1$):
+\[
+P_0 = \begin{pmatrix}
+0 & 0 & 3 & 3\\
+1 & 1 & 0 & 4\\
+-2 & -2 & 0 & 1\\
+0 & -3 & 1 & 1
+\end{pmatrix},
+\qquad
+P_1 = \begin{pmatrix}
+0 & 3 & 0 & 0\\
+-2 & 1 & 0 & -1\\
+1 & 1 & 0 & -4\\
+1 & 0 & 3 & -1
+\end{pmatrix}.
+\]
+Generators of $\Gamma_{243}$ (order $72$):
+\[
+g_1 = \begin{pmatrix}
+0 & 0 & 0 & -1\\
+0 & 0 & 1 & -1\\
+1 & 0 & 0 & 0\\
+0 & 1 & 0 & 0
+\end{pmatrix},\quad
+g_2 = \begin{pmatrix}
+-1 & 1 & 0 & 0\\
+-1 & 0 & 0 & 0\\
+0 & 0 & 0 & 1\\
+0 & 0 & -1 & 1
+\end{pmatrix},\quad
+g_3 = -I_4.
+\]
+The three relative-index-three placements of $A_1$ in $A_0$ up to $\pm N$ (the second is $-3 P_0^{-1} P_1$):
+\[
+\begin{pmatrix}
+1 & 1 & -3 & -4\\
+1 & 1 & 3 & -1\\
+-1 & 2 & 0 & -2\\
+1 & 1 & 0 & 2
+\end{pmatrix},\quad
+\begin{pmatrix}
+1 & 2 & -3 & -4\\
+1 & -1 & 3 & -1\\
+-1 & -2 & 0 & -2\\
+1 & -1 & 0 & 2
+\end{pmatrix},\quad
+\begin{pmatrix}
+2 & 1 & 3 & -2\\
+0 & 0 & -3 & -3\\
+-1 & -2 & 0 & -2\\
+1 & -1 & 0 & 2
+\end{pmatrix}.
+\]
+
+\subsection*{Level $729$}
+Ambient Gram $A_{729}$ as in Section~\ref{sec:orbit}. Member basis matrices ($P_0$ for $B_0$, $P_1$ for $B_1$):
+\[
+P_0 = \begin{pmatrix}
+1 & 0 & 3 & 0\\
+3 & 0 & 0 & 0\\
+0 & 3 & 3 & 0\\
+2 & 1 & 1 & -3
+\end{pmatrix},
+\qquad
+P_1 = \begin{pmatrix}
+1 & 2 & 0 & 3\\
+3 & 0 & 0 & 0\\
+0 & 3 & 0 & 0\\
+2 & 0 & 3 & 0
+\end{pmatrix}.
+\]
+Generators of $\Gamma_{729}$ (order $36$):
+\[
+g_1 = \begin{pmatrix}
+1 & 0 & -1 & 0\\
+0 & 0 & -1 & 0\\
+0 & 1 & 0 & -1\\
+0 & 0 & 0 & -1
+\end{pmatrix},\quad
+g_2 = \begin{pmatrix}
+0 & 0 & 0 & 1\\
+0 & 0 & -1 & 1\\
+0 & -1 & 0 & 1\\
+1 & -1 & -1 & 1
+\end{pmatrix},\quad
+g_3 = \begin{pmatrix}
+0 & -1 & 0 & 0\\
+1 & -1 & 0 & 0\\
+0 & 0 & 0 & -1\\
+0 & 0 & 1 & -1
+\end{pmatrix}.
+\]
+The three relative-index-three placements of $B_1$ in $B_0$ up to $\pm N$ (the third is $3 P_0^{-1} P_1$):
+\[
+\begin{pmatrix}
+0 & 3 & 0 & 0\\
+1 & 1 & -3 & 0\\
+2 & -1 & 3 & 0\\
+0 & 0 & 0 & -3
+\end{pmatrix},\quad
+\begin{pmatrix}
+0 & 3 & 0 & 0\\
+2 & -1 & 0 & -3\\
+1 & 1 & 0 & 3\\
+-1 & 2 & -3 & 0
+\end{pmatrix},\quad
+\begin{pmatrix}
+3 & 0 & 0 & 0\\
+0 & 1 & 0 & -3\\
+0 & 2 & 0 & 3\\
+0 & 1 & -3 & 0
+\end{pmatrix}.
+\]
+
+\section{Canonical Brandt Identifications and Certificates}\label{app:brandt}
+
+In the canonical ideal-class ordering of \pkg{check/refpack/quaternion.py}, the connecting-lattice classes matching the literal Grams via $U^{\mathsf{T}} G_{\mathrm{canon}} U = G_{\mathrm{lit}}$ are:
+\begin{itemize}
+\item Level $243$: class $39 \to A_0$ via $U = \operatorname{diag}(-1,-1,1,-1)$; class $27 \to A_1$ via $U = \operatorname{diag}(-1,1,1,1)$. The $37$-hub integer certificate satisfies $\sum c_{ij} D_2(i, j) = 18([L_{39}] - [L_{27}])$ with $\max |c_{ij}| = 10$.
+\item Level $729$: class $16 \to B_0$ via $U = \operatorname{diag}(-1,-1,1,-1)$; class $113 \to B_1$ via $U = -I_4$. The $35$-hub integer certificate satisfies $\sum c_{ij} D_2(i, j) = 12([L_{16}] - [L_{113}])$ with $\max |c_{ij}| = 8$.
+\end{itemize}
+The complete lists of hub coefficients $c_{ij}$ and stabilizers are stored in \pkg{check/data/\allowbreak BRANDT\_\allowbreak CERTIFICATES.json} and independently re-derived from scratch by \pkg{check/verify.py} (Section~B).
+
+\section{Contents of the Accompanying Edition}\label{app:archive}
+\begingroup\raggedright
+\begin{itemize}[leftmargin=1.5em]
+\item \pkg{README.md}, \pkg{READER\_GUIDE.md}: front door and outside-reader guide mapping each paper assertion to its proof and verifier check.
+\item \pkg{paper/main.tex}, \pkg{paper/main.pdf}: this manuscript and its typeset PDF.
+\item \pkg{check/verify.py}: single exact CLI verifier ($148$ checks, standard library only, plus \texttt{--damaged} control).
+\item \pkg{check/regenerate\_data.py}: standalone pure-Python regenerator for \pkg{GENUS\_CENSUS.json} and \pkg{BRANDT\_CERTIFICATES.json}.
+\item \pkg{check/refpack/}: exact modules \pkg{lattice.py}, \pkg{quaternion.py}, \pkg{brandt.py}, \pkg{genus.py}, \pkg{exact\_gauss.py}, \pkg{covering.py}.
+\item \pkg{check/data/}: \pkg{TWO\_PAIRS.json}, \pkg{GENUS\_CENSUS.json}, \pkg{BRANDT\_CERTIFICATES.json}.
+\item \pkg{check/MANIFEST\_SHA256.txt}, \pkg{check/expected/RESULTS\_DIGEST.json}: preflight hash inventory and expected mathematical digest.
+\item \pkg{PROVENANCE.md}, \pkg{THIRD\_PARTY.md}, \pkg{CHANGES.md}, \pkg{LICENSE.md}, \pkg{LICENSES/}, \pkg{CITATION.cff}, \pkg{SHA256SUMS.txt}: provenance trace, source rights, dual license (MIT code / CC BY 4.0 prose and data), citation metadata, and full repository hash inventory.
+\end{itemize}
+\endgroup
+
+\begin{thebibliography}{99}
+\bibitem{Chalmers2024} M.~Astorsdotter, M.~Hultin, and E.~Karlsson, \emph{Isospectral non-isometric flat tori in dimension $4$}, Bachelor's thesis, Chalmers University of Technology, 2024.
+\bibitem{Berard1992} P.~B\'erard, Transplantation et isospectralit\'e~I, \emph{Math. Ann.} \textbf{292} (1992), 547--559. doi:10.1007/BF01444635.
+\bibitem{Berard1993} P.~B\'erard, Transplantation et isospectralit\'e~II, \emph{J. London Math. Soc. (2)} \textbf{48} (1993), 565--576. doi:10.1112/jlms/s2-48.3.565.
+\bibitem{ExactThree} bigjokker, \emph{Exactly three theta mates for a family of rank-four lattices}, version 1.0.0, Zenodo, 2026. doi:10.5281/zenodo.23853936.
+\bibitem{Paper1} bigjokker, \emph{Four-dimensional lattices with a common index-two sublattice and equal theta series}, preprint, Zenodo, 2026. doi:10.5281/zenodo.24702442.
+\bibitem{Paper2} bigjokker, \emph{A two-parameter family of four-dimensional lattices with equal theta series and multiplicity exactly two at every ratio}, preprint, Zenodo, 2026. doi:10.5281/zenodo.24722247.
+\bibitem{ConwaySloaneMass} J.~H. Conway and N.~J.~A. Sloane, Low-dimensional lattices. IV. The mass formula, \emph{Proc. Roy. Soc. London Ser. A} \textbf{419} (1988), 259--286. doi:10.1098/rspa.1988.0107.
+\bibitem{ConwaySloane1992} J.~H. Conway and N.~J.~A. Sloane, Four-dimensional lattices with the same theta series, \emph{Internat. Math. Res. Notices} 1992, no.~4, 93--96. doi:10.1155/S1073792892000102.
+\bibitem{DGS2010} B.~de Smit, R.~Gornet, and C.~J. Sutton, Sunada's method and the covering spectrum, \emph{J. Differential Geom.} \textbf{86} (2010), no.~3, 501--537. arXiv:0905.0380.
+\bibitem{EarnestNipp1991} A.~G. Earnest and G.~Nipp, On the theta series of positive quaternary quadratic forms, \emph{C. R. Math. Rep. Acad. Sci. Canada} \textbf{13} (1991), no.~1, 33--38.
+\bibitem{GordonKappeler1995} C.~Gordon and T.~Kappeler, On isospectral potentials on flat tori~II, \emph{Comm. Partial Differential Equations} \textbf{20} (1995), 709--728. doi:10.1080/03605309508821109.
+\bibitem{Hashimoto2006} K.-i.~Hashimoto, Type numbers and linear relations of theta series for some general orders of quaternion algebras, in \emph{Number Theory: Tradition and Modernization}, World Scientific, 2006, pp.~105--118. doi:10.1142/9789812774415\_0005.
+\bibitem{HPS1989} H.~Hijikata, A.~K. Pizer, and T.~R. Shemanske, The basis problem for modular forms on $\Gamma_0(N)$, \emph{Mem. Amer. Math. Soc.} \textbf{82} (1989), no.~418.
+\bibitem{LuoZhou2025} Y.~Luo and H.~Zhou, An explicit type number formula for quaternion orders of level $(N_1, N_2)$, arXiv:2410.10882v3.
+\bibitem{NilssonRowlettRydell} E.~Nilsson, J.~Rowlett, and F.~Rydell, The isospectral problem for flat tori from three perspectives, \emph{Bull. Amer. Math. Soc. (N.S.)} \textbf{60} (2023), no.~1, 39--83. doi:10.1090/bull/1770.
+\bibitem{Nipp} G.~Nipp, Tables of positive definite quaternary quadratic forms of discriminant at most $1732$, \url{https://www.math.rwth-aachen.de/~Gabriele.Nebe/LATTICES/nipp.html}.
+\bibitem{OMeara} O.~T. O'Meara, \emph{Introduction to Quadratic Forms}, Grundlehren der mathematischen Wissenschaften, vol.~117, Springer, Berlin, 1973.
+\bibitem{PARI} The PARI~Group, \emph{PARI/GP}, version 2.17.3, Universit\'e de Bordeaux. \url{https://pari.math.u-bordeaux.fr/}.
+\bibitem{Pizer1976} A.~Pizer, On the arithmetic of quaternion algebras~II, \emph{J. Math. Soc. Japan} \textbf{28} (1976), 676--688.
+\bibitem{Pizer1980} A.~Pizer, An algorithm for computing modular forms on $\Gamma_0(N)$, \emph{J. Algebra} \textbf{64} (1980), 340--390.
+\bibitem{Sage} The Sage Developers, \emph{SageMath, the Sage Mathematics Software System}, version 10.9. \url{https://www.sagemath.org}.
+\bibitem{Schiemann1990} A.~Schiemann, Ein Beispiel positiv definiter quadratischer Formen der Dimension $4$ mit gleichen Darstellungszahlen, \emph{Arch. Math. (Basel)} \textbf{54} (1990), no.~4, 372--375. doi:10.1007/BF01189584.
+\bibitem{Shiota1991} K.-i.~Shiota, On theta series and the splitting of $S_2(\Gamma_0(q))$, \emph{J. Math. Kyoto Univ.} \textbf{31} (1991), no.~4, 909--930. doi:10.1215/kjm/1250519669.
+\bibitem{Sunada1985} T.~Sunada, Riemannian coverings and isospectral manifolds, \emph{Ann. of Math. (2)} \textbf{121} (1985), 169--186. doi:10.2307/1971195.
+\bibitem{Voight} J.~Voight, \emph{Quaternion Algebras}, Graduate Texts in Mathematics, vol.~288, Springer, Cham, 2021. doi:10.1007/978-3-030-56694-4.
+\end{thebibliography}
+
+\end{document}

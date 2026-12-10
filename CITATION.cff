@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+message: "Please cite the preprint below when using its theorem, programs, or data."
+title: "Two isolated rank-four theta pairs at levels 243 and 729"
+type: software
+authors:
+  - name: "bigjokker"
+version: "2026-12-10"
+date-released: "2026-12-10"
+license:
+  - MIT
+  - CC-BY-4.0
+abstract: "Preprint and exact-arithmetic verifier for two explicit pairs of nonisometric positive definite even rank-four lattices at levels 243 (determinant 3^10) and 729 (determinant 3^12) with equal theta series. Includes two independent all-degree proofs of theta equality (mod-9 Gassmann-Sunada orbit balance and degree-two Brandt commutator identities), exact multiplicity two among all positive definite Euclidean lattices via cyclotomic Gauss sums in Z[zeta_{3^k}] and Kneser 5-neighbour genus trees, distinct covering spectra, least relative index three, and local isolation up to common scaling. MIT covers the code; CC BY 4.0 covers the manuscript, documentation, and project-generated data."
+keywords:
+  - "isospectral lattices"
+  - "theta series"
+  - "positive definite quadratic forms"
+  - "quaternion orders"
+  - "Brandt matrices"
+  - "Gauss sums"
+  - "flat tori"
+  - "covering spectrum"
+  - "computer-assisted proof"
+references:
+  - type: software
+    authors:
+      - name: "bigjokker"
+    title: "Exactly three theta mates for a family of rank-four lattices"
+    version: "1.0.0"
+    year: 2026
+    doi: "10.5281/zenodo.23853936"
+    notes: "Earlier release on a multiplicity-three Eisenstein family."
+  - type: unpublished
+    authors:
+      - name: "bigjokker"
+    title: "Four-dimensional lattices with a common index-two sublattice and equal theta series"
+    year: 2026
+    doi: "10.5281/zenodo.24702442"
+    notes: "Companion preprint on index-two pairs."
+  - type: unpublished
+    authors:
+      - name: "bigjokker"
+    title: "A two-parameter family of four-dimensional lattices with equal theta series and multiplicity exactly two at every ratio"
+    year: 2026
+    doi: "10.5281/zenodo.24722247"
+    notes: "Companion preprint on a two-parameter relative-index-three family."
+preferred-citation:
+  type: unpublished
+  authors:
+    - name: "bigjokker"
+  title: "Two isolated rank-four theta pairs at levels 243 and 729"
+  year: 2026
+  notes: "Preprint, edition of 10 December 2026."
