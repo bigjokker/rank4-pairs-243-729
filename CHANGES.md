@@ -1,5 +1,7 @@
 # Changes
 
+An internal manuscript referee clarified the side of multiplication for locally principal subideals, the squared units of the third covering-spectrum control and the ambient Euclidean metric convention.
+
 ## Public two-pair edition (10 December 2026)
 
 Supersedes the earlier local referee snapshot (`rank4-243-729-referee-r4.zip`, SHA-256 `df64c0857a4093433f819028d05dcc2f6d14c7437b3ad1fb4226db69cacf7f6e`, retained in private archival evidence) with a cleared, self-contained publication tree:
